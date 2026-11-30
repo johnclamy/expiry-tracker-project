@@ -1,6 +1,7 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from contextlib import asynccontextmanager
+from .data.db import engine, SQLModel
 import uvicorn
 
 
@@ -8,15 +9,24 @@ import uvicorn
 async def lifespan(app: FastAPI):
     # Startup code here
     print("🚀 Starting up the FastAPI application...")
+
+    # Create database tables automatically on startup
+    async with engine.begin() as conn:
+        # Use SQLModel.metadata to create all tables
+        await conn.run_sync(SQLModel.metadata.create_all)
+        
+    print("✅ Database tables checked/created.")
     yield
+
     # Shutdown code here
     print("🪂 Shutting down the FastAPI application...")
+    await engine.dispose()
 
 
 app = FastAPI(
     title="Food Delivery App",
     description="This is a food delivery application built with FastAPI.",
-    version="0.1.0",
+    version="0.0.1",
     lifespan=lifespan
 )
 
