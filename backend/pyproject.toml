@@ -7,6 +7,7 @@ dependencies = [
     "black>=26.10.1",
     "fastapi>=0.163.1",
     "pydantic[email]>=2.14.3",
+    "sqlalchemy[asyncio]>=2.1.8",
     "sqlmodel>=0.0.50",
     "uvicorn>=0.54.0",
 ]
