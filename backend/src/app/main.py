@@ -1,8 +1,13 @@
+import uvicorn
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from contextlib import asynccontextmanager
 from .data.db import engine, SQLModel
-import uvicorn
+from .model.customers import Customer
+from .model.delivery_address import Address
+from .model.food_item import FoodItem
+from .model.order_item_link import OrderItemLink
+from .model.orders import Order
 
 
 @asynccontextmanager
@@ -15,7 +20,7 @@ async def lifespan(app: FastAPI):
         # Use SQLModel.metadata to create all tables
         await conn.run_sync(SQLModel.metadata.create_all)
         
-    print("✅ Database tables checked/created.")
+    print("✅ Database tables checked/created with Foreign Keys enabled.")
     yield
 
     # Shutdown code here
