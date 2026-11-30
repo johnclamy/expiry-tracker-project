@@ -1,7 +1,7 @@
 from __future__ import annotations
 from typing import TYPE_CHECKING
 from sqlmodel import Field, Relationship, SQLModel, UniqueConstraint
-from backend.src.app.model.enums import PropertyLocationLabel
+from .enums import PropertyLocationLabel
 
 
 # =========================================

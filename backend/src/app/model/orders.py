@@ -4,7 +4,7 @@ from datetime import datetime
 from typing import TYPE_CHECKING
 from sqlalchemy import CheckConstraint, ForeignKeyConstraint, Index, Numeric, func
 from sqlmodel import Column, DateTime, Field, Relationship, SQLModel
-from backend.src.app.model.enums import OrderStatus
+from .enums import OrderStatus
 
 
 # =========================================
