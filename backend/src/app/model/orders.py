@@ -1,4 +1,3 @@
-from __future__ import annotations
 from decimal import Decimal
 from datetime import datetime
 from typing import TYPE_CHECKING
@@ -64,10 +63,12 @@ class Order(SQLModel, table=True):
     reference: str | None = Field(default=None, max_length=64, unique=True)
 
     # --- Timestamps (timezone-aware, server defaults) ---
-    created_at: datetime = Field(
+    created_at: datetime | None = Field(
+        default=None,
         sa_column=Column(DateTime(timezone=True), server_default=func.now(), nullable=False),
     )
-    updated_at: datetime = Field(
+    updated_at: datetime | None = Field(
+        default=None,
         sa_column=Column(
             DateTime(timezone=True),
             server_default=func.now(),
@@ -78,7 +79,10 @@ class Order(SQLModel, table=True):
 
     # --- Relationships ---
     customer: "Customer" = Relationship(back_populates="orders")
-    address: "Address" = Relationship(back_populates="orders")
+    address: "Address" = Relationship(
+        back_populates="orders",
+        sa_relationship_kwargs={"foreign_keys": "Order.address_id"},
+    )
     items: list["OrderItemLink"] = Relationship(
         back_populates="order",
         sa_relationship_kwargs={"cascade": "all, delete-orphan"},

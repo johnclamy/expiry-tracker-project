@@ -1,4 +1,3 @@
-from __future__ import annotations
 from typing import TYPE_CHECKING
 from sqlmodel import Field, Relationship, SQLModel, UniqueConstraint
 from .enums import PropertyLocationLabel
@@ -39,8 +38,11 @@ class Address(SQLModel, table=True):
     postal_code: str = Field(max_length=32)
 
     # Relationships
-    customer: Customer = Relationship(back_populates="addresses")
+    customer: "Customer" = Relationship(back_populates="addresses")
     orders: list["Order"] = Relationship(
         back_populates="address",
-        sa_relationship_kwargs={"cascade": "all, delete-orphan"},
+        sa_relationship_kwargs={
+            "cascade": "all, delete-orphan",
+            "foreign_keys": "Order.address_id",
+        },
     )
