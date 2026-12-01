@@ -32,9 +32,11 @@ class OrderItemLink(SQLModel, table=True):
         CheckConstraint("unit_price > 0", name="ck_order_item_links_unit_price_positive"),
     )
     
-    order_id: int = Field(
+    order_id: int | None = Field(
+        default=None,
         foreign_key="orders.id",
         primary_key=True,
+        nullable=False,
         ondelete="CASCADE",
     )    
     food_item_id: int = Field(
