@@ -8,6 +8,7 @@ from .model.delivery_address import Address
 from .model.food_item import FoodItem
 from .model.order_item_link import OrderItemLink
 from .model.orders import Order
+from .web.api.v1.router import api_router
 
 
 @asynccontextmanager
@@ -44,6 +45,10 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+
+# App registered routes
+app.include_router(api_router)
 
 
 @app.get('/')
