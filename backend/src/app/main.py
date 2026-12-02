@@ -13,7 +13,6 @@ from .web.api.v1.router import api_router
 from .exceptions import (
     ConflictException,
     NotFoundException,
-    DomainException,
     ValidationException,
 )
 
