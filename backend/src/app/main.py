@@ -1,5 +1,6 @@
 import uvicorn
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
+from fastapi.responses import JSONResponse
 from fastapi.middleware.cors import CORSMiddleware
 from contextlib import asynccontextmanager
 from .data.db import engine, SQLModel
@@ -9,6 +10,12 @@ from .model.food_item import FoodItem
 from .model.order_item_link import OrderItemLink
 from .model.orders import Order
 from .web.api.v1.router import api_router
+from .exceptions import (
+    ConflictException,
+    NotFoundException,
+    DomainException,
+    ValidationException,
+)
 
 
 @asynccontextmanager
@@ -35,6 +42,19 @@ app = FastAPI(
     version="0.0.1",
     lifespan=lifespan
 )
+
+
+@app.exception_handler(NotFoundException)
+async def handle_not_found(request: Request, exc: NotFoundException):
+    return JSONResponse(status_code=404, content={"detail": str(exc)})
+
+@app.exception_handler(ConflictException)
+async def handle_conflict(request: Request, exc: ConflictException):
+    return JSONResponse(status_code=409, content={"detail": str(exc)})
+
+@app.exception_handler(ValidationException)
+async def handle_validation(request: Request, exc: ValidationException):
+    return JSONResponse(status_code=400, content={"detail": str(exc)})
 
 
 # CORS middleware
