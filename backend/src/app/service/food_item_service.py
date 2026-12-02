@@ -1,6 +1,6 @@
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlmodel import select
-from ..exceptions import NotFoundError
+from ..exceptions import NotFoundException
 from ..model.food_item import FoodItem
 from ..schema.food_item import FoodItemCreate, FoodItemUpdate
 
@@ -18,7 +18,7 @@ async def get_food_item(db: AsyncSession, food_item_id: int) -> FoodItem:
     food_item = await db.get(FoodItem, food_item_id)
 
     if not food_item:
-        raise NotFoundError("FoodItem", food_item_id)
+        raise NotFoundException("FoodItem", food_item_id)
 
     return food_item
 

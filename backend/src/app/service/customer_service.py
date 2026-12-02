@@ -2,7 +2,7 @@
 from __future__ import annotations
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlmodel import col, select
-from ..exceptions import ConflictError, NotFoundError
+from ..exceptions import ConflictException, NotFoundException
 from ..model.customers import Customer
 from ..schema.customers import CustomerCreate, CustomerUpdate
 
@@ -11,7 +11,7 @@ async def create_customer(db: AsyncSession, payload: CustomerCreate) -> Customer
     if payload.email:
         existing = await db.execute(select(Customer).where(Customer.email == payload.email))
         if existing.scalar_one_or_none():
-            raise ConflictError("A customer with this email already exists.")
+            raise ConflictException("A customer with this email already exists.")
         
     customer = Customer(**payload.model_dump())
     db.add(customer)
@@ -24,7 +24,7 @@ async def get_customer(db: AsyncSession, customer_id: int) -> Customer:
     customer = await db.get(Customer, customer_id)
 
     if not customer:
-        raise NotFoundError("Customer", customer_id)
+        raise NotFoundException("Customer", customer_id)
 
     return customer
 

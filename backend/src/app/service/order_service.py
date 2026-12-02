@@ -5,7 +5,7 @@ from typing import cast
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import InstrumentedAttribute, selectinload
 from sqlmodel import col, select
-from ..exceptions import NotFoundError, ValidationError
+from ..exceptions import NotFoundException, ValidationException
 from ..model.customers import Customer
 from ..model.delivery_address import Address
 from ..model.enums import OrderStatus
@@ -30,7 +30,7 @@ async def _load_order_with_items(db: AsyncSession, order_id: int) -> Order:
 
     order = result.scalar_one_or_none()
     if not order:
-        raise NotFoundError("Order", order_id)
+        raise NotFoundException("Order", order_id)
 
     return order
 
@@ -40,21 +40,21 @@ async def create_order(db: AsyncSession, payload: OrderCreate) -> Order:
     customer = await db.get(Customer, payload.customer_id)
 
     if not customer or not customer.is_active:
-        raise NotFoundError("Active customer", payload.customer_id)
+        raise NotFoundException("Active customer", payload.customer_id)
 
     # Address must belong to that customer (composite-FK rule)
     address = await db.get(Address, payload.address_id)
 
     if not address or address.customer_id != payload.customer_id:
-        raise ValidationError("Address does not belong to the given customer.")
+        raise ValidationException("Address does not belong to the given customer.")
 
     if not payload.items:
-        raise ValidationError("An order must contain at least one item.")
+        raise ValidationException("An order must contain at least one item.")
 
     # Reject duplicate lines (composite PK forbids them at DB level)
     food_ids = [i.food_item_id for i in payload.items]
     if len(food_ids) != len(set(food_ids)):
-        raise ValidationError("Duplicate food_item_id in items; use quantity instead.")
+        raise ValidationException("Duplicate food_item_id in items; use quantity instead.")
 
     # Load & validate food items
     result = await db.execute(
@@ -68,11 +68,11 @@ async def create_order(db: AsyncSession, payload: OrderCreate) -> Order:
     missing = [fid for fid in food_ids if fid not in food_map]
 
     if missing:
-        raise NotFoundError("Food item(s)", missing)
+        raise NotFoundException("Food item(s)", missing)
     unavailable = [fid for fid, food in food_map.items() if not food.is_available]
 
     if unavailable:
-        raise ValidationError(f"Food item(s) not available: {unavailable}")
+        raise ValidationException(f"Food item(s) not available: {unavailable}")
 
     # Server-side price calculation (never trust client)
     total = Decimal("0.00")
@@ -113,9 +113,9 @@ async def list_orders(
     limit: int = 50,
 ) -> list[Order]:
     if skip < 0:
-        raise ValidationError("skip must be greater than or equal to 0.")
+        raise ValidationException("skip must be greater than or equal to 0.")
     if limit < 1 or limit > 200:
-        raise ValidationError("limit must be between 1 and 200.")
+        raise ValidationException("limit must be between 1 and 200.")
 
     stmt = select(Order).options(
         _order_items_with_food()
@@ -151,6 +151,6 @@ async def delete_order(db: AsyncSession, order_id: int) -> None:
     order = await db.get(Order, order_id)
 
     if not order:
-        raise NotFoundError("Order", order_id)
+        raise NotFoundException("Order", order_id)
     await db.delete(order)
     await db.flush()
