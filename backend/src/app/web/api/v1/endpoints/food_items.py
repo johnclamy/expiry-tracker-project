@@ -1,8 +1,6 @@
 from fastapi import APIRouter, Depends, Query, status
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlmodel import select
 from .....data.db import get_db
-from .....model.food_item import FoodItem
 from .....schema.food_item import FoodItemCreate, FoodItemRead, FoodItemUpdate
 from .....service import food_item_service
 
@@ -15,15 +13,31 @@ async def create_food_item(payload: FoodItemCreate, db: AsyncSession = Depends(g
     return await food_item_service.create_food_item(db, payload)
 
 
-@router.get("/", response_model=list[FoodItemRead])
+@router.get(
+    "/",
+    response_model=list[FoodItemRead],
+    summary="List menu items (available items only by default)",
+)
 async def list_food_items(
-    is_available: bool | None = Query(None, description="Filter by availability"),
+    is_available: bool | None = Query(
+        None,
+        description=("Filter by availability. Omit to get only available items "
+            "(the public menu). Set to false to get only unavailable items."
+        ),
+    ),
+    include_unavailable: bool = Query(
+        False,
+        description=(
+            "Admin/staff view: return all items regardless of availability. "
+            "Overrides is_available."
+        ),
+    ),
     skip: int = Query(0, ge=0),
     limit: int = Query(50, ge=1, le=200),
     db: AsyncSession = Depends(get_db),
 ):
     return await food_item_service.list_food_items(
-        db, is_available=is_available, skip=skip, limit=limit
+        db, is_available=is_available, include_unavailable=include_unavailable, skip=skip, limit=limit
     )
 
 
