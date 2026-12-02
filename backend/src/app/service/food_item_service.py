@@ -1,7 +1,5 @@
-# backend/src/app/services/food_item_service.py
-from __future__ import annotations
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlmodel import col, select
+from sqlmodel import select
 from ..exceptions import NotFoundError
 from ..model.food_item import FoodItem
 from ..schema.food_item import FoodItemCreate, FoodItemUpdate
@@ -26,16 +24,33 @@ async def get_food_item(db: AsyncSession, food_item_id: int) -> FoodItem:
 
 
 async def list_food_items(
-    db: AsyncSession, *, is_available: bool | None = None, skip: int = 0, limit: int = 50
+    db: AsyncSession,
+    *,
+    is_available: bool | None = None,
+    include_unavailable: bool = False,
+    skip: int = 0,
+    limit: int = 50
 ) -> list[FoodItem]:
+    """
+    List menu items.
+
+    Default (no flags): only available items — the normal public menu.
+    - is_available=False          -> only unavailable items
+    - include_unavailable=True    -> everything (admin / staff view)
+    """
     stmt = select(FoodItem)
 
-    if is_available is not None:
+    if include_unavailable:
+        # Admin view: no availability filter at all.
+        pass
+    elif is_available is None:
+        # Public menu default: hide soft-deleted items.
+        stmt = stmt.where(FoodItem.is_available == True)  # noqa: E712
+    else:
         stmt = stmt.where(FoodItem.is_available == is_available)
 
-    stmt = stmt.offset(skip).limit(limit)
+    stmt = stmt.offset(skip).limit(limit).order_by(FoodItem.name)
     result = await db.execute(stmt)
-
     return list(result.scalars().all())
 
 
