@@ -1,8 +1,6 @@
 from fastapi import APIRouter, Depends, Query, status
 from sqlalchemy.ext.asyncio import AsyncSession
 from .....data.db import get_db
-from .....model.enums import OrderStatus
-from .....model.delivery_address import Address
 from .....schema.delivery_address import AddressCreate, AddressRead, AddressUpdate
 from .....service import address_service
 
