@@ -11,11 +11,9 @@ class NotFoundException(DomainException):
 
 
 class ConflictException(DomainException):
-    """Unique-constraint / duplicate-resource violations."""
-    def __init__(self, resource: str, identifier):
-        self.resource = resource
-        self.identifier = identifier
-        super().__init__(f"{resource} {identifier!r} already exists.")
+    """Unique-constraint or other conflict."""
+    def __init__(self, message: str) -> None:
+        super().__init__(message)
 
 
 class ValidationException(DomainException):
