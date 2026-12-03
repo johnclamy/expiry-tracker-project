@@ -1,5 +1,3 @@
-# backend/src/app/services/order_service.py
-from __future__ import annotations
 from decimal import Decimal
 from typing import cast
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -47,6 +45,9 @@ async def create_order(db: AsyncSession, payload: OrderCreate) -> Order:
 
     if not address or address.customer_id != payload.customer_id:
         raise ValidationException("Address does not belong to the given customer.")
+
+    if not address.is_active:
+        raise ValidationException("Cannot place an order using an inactive address.")
 
     if not payload.items:
         raise ValidationException("An order must contain at least one item.")
