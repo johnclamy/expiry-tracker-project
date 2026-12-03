@@ -16,12 +16,13 @@ async def create_address(payload: AddressCreate, db: AsyncSession = Depends(get_
 @router.get("/", response_model=list[AddressRead])
 async def list_addresses(
     customer_id: int | None = Query(None, description="Filter by customer"),
+    is_active: bool | None = Query(None, description="Filter by active status"),
     skip: int = Query(0, ge=0),
     limit: int = Query(50, ge=1, le=200),
     db: AsyncSession = Depends(get_db),
 ):
     return await address_service.list_address(
-        db, customer_id=customer_id, skip=skip, limit=limit
+        db, customer_id=customer_id, is_active=is_active, skip=skip, limit=limit
     )
 
 
