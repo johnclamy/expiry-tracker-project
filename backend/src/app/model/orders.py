@@ -30,6 +30,7 @@ class Order(SQLModel, table=True):
             name="fk_order_address_belongs_to_customer",
         ),
         CheckConstraint("amount > 0", name="ck_orders_amount_positive"),
+        CheckConstraint("currency = 'GBP'", name="ck_orders_currency_gbp"),
         Index("ix_order_address_id", "address_id"),
         Index("ix_order_created_at", "created_at"),
         # Common access pattern: "customer's latest orders"
@@ -57,6 +58,8 @@ class Order(SQLModel, table=True):
     amount: Decimal = Field(
         sa_column=Column(Numeric(12, 2), nullable=False),
     )
+    # IMPORTANT: THIS APPLICATION IS GBP-ONLY. Do not accept other currencies
+    # until order pricing and customer-region handling explicitly support them.
     currency: str = Field(default="GBP", max_length=3)
 
     # Optional reference / receipt number for external systems.
