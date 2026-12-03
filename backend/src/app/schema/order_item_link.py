@@ -1,5 +1,6 @@
 from __future__ import annotations
-from pydantic import Field
+from decimal import Decimal
+from pydantic import Field, field_serializer
 from sqlmodel import SQLModel
 from .types import PositiveDecimal
 
@@ -18,6 +19,10 @@ class OrderItemCreate(OrderItemBase):
 
 class OrderItemRead(OrderItemBase):
     unit_price: PositiveDecimal
+
+    @field_serializer("unit_price")
+    def serialize_unit_price(self, unit_price: Decimal) -> str:
+        return format(unit_price, ".2f")
     
     # Optional: Nest the food item details so the frontend can display 
     # the name and description on the receipt without extra API calls.

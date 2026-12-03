@@ -1,7 +1,7 @@
 from __future__ import annotations
 from datetime import datetime
 from decimal import Decimal
-from pydantic import Field
+from pydantic import Field, field_serializer
 from sqlmodel import SQLModel
 
 from ..model.enums import OrderStatus
@@ -51,3 +51,7 @@ class OrderRead(OrderBase):
     created_at: datetime
     updated_at: datetime
     items: list[OrderItemRead] = Field(default_factory=list)
+
+    @field_serializer("amount")
+    def serialize_amount(self, amount: Decimal) -> str:
+        return format(amount, ".2f")

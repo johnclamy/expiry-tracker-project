@@ -1,4 +1,6 @@
 from __future__ import annotations
+from decimal import Decimal
+from pydantic import field_serializer
 from sqlmodel import SQLModel
 from .types import CleanText, OptionalCleanText, PositiveDecimal
 
@@ -23,3 +25,7 @@ class FoodItemUpdate(SQLModel):
 
 class FoodItemRead(FoodItemBase):
     id: int
+
+    @field_serializer("price")
+    def serialize_price(self, price: Decimal) -> str:
+        return format(price, ".2f") # explicit: money as string with 2 decimal places
