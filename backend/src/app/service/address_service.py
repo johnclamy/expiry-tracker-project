@@ -36,12 +36,20 @@ async def get_address(db: AsyncSession, address_id: int) -> Address:
 
 
 async def list_address(
-    db: AsyncSession, *, customer_id: int | None = None, skip: int = 0, limit: int = 50
+    db: AsyncSession,
+    *,
+    customer_id: int | None = None,
+    is_active: bool | None = None,
+    skip: int = 0,
+    limit: int = 50,
 ) -> list[Address]:
     stmt = select(Address)
 
     if customer_id is not None:
         stmt = stmt.where(Address.customer_id == customer_id)
+
+    if is_active is not None:
+        stmt = stmt.where(Address.is_active == is_active)
 
     stmt = stmt.offset(skip).limit(limit).order_by(col(Address.id))
     result = await db.execute(stmt)
@@ -70,11 +78,5 @@ async def update_address(
 async def delete_address(db: AsyncSession, address_id: int) -> None:
     address = await get_address(db, address_id)
 
-    if not address:
-        raise NotFoundException("Address", address_id)
-    try:
-        await db.delete(address)
-        await db.flush()
-    except IntegrityError:                 # FK RESTRICT from orders
-        await db.rollback()
-        raise ConflictException("Cannot delete an address referenced by existing orders.")
+    address.is_active = False
+    await db.flush()
