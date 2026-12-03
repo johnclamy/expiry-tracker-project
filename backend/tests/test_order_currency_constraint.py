@@ -11,7 +11,7 @@ from src.app.model.orders import Order
 def test_order_currency_is_restricted_to_gbp() -> None:
     engine = create_engine("sqlite://")
     try:
-        Order.__table__.create(engine)
+        Order.__table__.create(engine)  # pyright: ignore[reportAttributeAccessIssue]
 
         with engine.begin() as connection:
             connection.execute(
